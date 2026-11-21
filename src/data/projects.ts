@@ -51,7 +51,7 @@ export const projects: Project[] = [
         description:
             "Led a 5-person team and built the React frontend of a MERN sales platform that scores how likely a bank customer is to take a credit product; refactored the integration with FastAPI-based ML services and drove tech stack decisions.",
         tech: ["MERN", "FastAPI", "JavaScript"],
-        link: null,
+        link: { label: "Watch demo", href: "https://youtu.be/goLoT-kfbAc" },
     },
     {
         title: "Rizquna Bakery",
