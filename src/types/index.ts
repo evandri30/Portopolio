@@ -101,6 +101,8 @@ export type Certification = {
     name: string;
     issuer: string;
     date: string;
+    /** One line of what it covered, from the CV. */
+    detail?: string;
 };
 
 export type Skill = {

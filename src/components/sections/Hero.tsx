@@ -1,48 +1,29 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Download } from "lucide-react";
+import EmbeddingField from "@/components/ui/EmbeddingField";
+import { Caret, PROMPT, TypedText, tokenizeSql, useTypewriter } from "@/components/ui/QueryLine";
 import { profile } from "@/data/profile";
 import { EASE_OUT } from "@/lib/motion";
 
 const NAME_DELAY = 0.15;
 const TYPE_START_MS = 900;
 const TYPE_MS = 28;
-const PROMPT = "portfolio=# ";
-
-type Token = { text: string; kind: "keyword" | "string" | "plain" };
 
 /** The hero query, built from the columns the profile "returns". */
-function buildQuery(): Token[] {
-    const columns = profile.queryResult.map((c) => c.column).join(", ");
-    return [
-        { text: "SELECT ", kind: "keyword" },
-        { text: `${columns}\n`, kind: "plain" },
-        { text: "FROM ", kind: "keyword" },
-        { text: "engineers\n", kind: "plain" },
-        { text: "WHERE ", kind: "keyword" },
-        { text: "name = ", kind: "plain" },
-        { text: `'${profile.shortName}'`, kind: "string" },
-        { text: ";", kind: "plain" },
-    ];
-}
-
-const tokens = buildQuery();
-const queryText = tokens.map((t) => t.text).join("");
-/** Character offset where each token starts in `queryText`. */
-const tokenStarts = tokens.map((_, i) => tokens.slice(0, i).reduce((n, t) => n + t.text.length, 0));
-
-const tokenClass: Record<Token["kind"], string> = {
-    keyword: "text-amber",
-    string: "text-text",
-    plain: "text-muted",
-};
+const queryText = `SELECT ${profile.queryResult.map((c) => c.column).join(", ")}
+FROM engineers
+WHERE name = '${profile.shortName}';`;
+const tokens = tokenizeSql(queryText);
 
 export default function Hero() {
     const reduce = useReducedMotion();
-    const [typed, setTyped] = useState(0);
+    const typed = useTypewriter(queryText.length, true, { delay: TYPE_START_MS, speed: TYPE_MS });
     const done = typed >= queryText.length;
+    // SPIKE: the 3D embedding field replaces the dot grid once its first frame is drawn.
+    const [fieldReady, setFieldReady] = useState(false);
 
     // Pointer-following spotlight over the dot grid.
     const mx = useMotionValue(-1000);
@@ -56,31 +37,6 @@ export default function Hero() {
     const nameY = useTransform(scrollYProgress, (p) => (reduce ? 0 : p * -80));
     const nameOpacity = useTransform(scrollYProgress, (p) => (reduce ? 1 : 1 - p * 0.8));
     const gridY = useTransform(scrollYProgress, (p) => (reduce ? 0 : p * 120));
-
-    useEffect(() => {
-        // Reduced motion: show the whole query at once. Decided client-side only, so the
-        // server HTML and the first client render stay identical (no hydration mismatch).
-        if (reduce) {
-            const t = setTimeout(() => setTyped(queryText.length), 0);
-            return () => clearTimeout(t);
-        }
-        let interval: ReturnType<typeof setInterval>;
-        const start = setTimeout(() => {
-            interval = setInterval(() => {
-                setTyped((n) => {
-                    if (n >= queryText.length) {
-                        clearInterval(interval);
-                        return n;
-                    }
-                    return n + 1;
-                });
-            }, TYPE_MS);
-        }, TYPE_START_MS);
-        return () => {
-            clearTimeout(start);
-            clearInterval(interval);
-        };
-    }, [reduce]);
 
     // First and middle name on one line, surname on the next.
     const words = profile.name.split(" ");
@@ -97,12 +53,21 @@ export default function Hero() {
             }}
             className="relative isolate flex min-h-svh flex-col justify-center pt-24 pb-12"
         >
-            {/* Dot grid + spotlight */}
+            {/* Dot grid (fallback for reduced motion / no WebGL), 3D embedding field, spotlight */}
             <motion.div
                 aria-hidden="true"
                 style={{ y: gridY }}
+                animate={{ opacity: fieldReady ? 0 : 1 }}
+                transition={{ duration: 1.2, ease: EASE_OUT }}
                 className="absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 bg-[radial-gradient(var(--color-line)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]"
             />
+            <motion.div
+                aria-hidden="true"
+                style={{ y: gridY }}
+                className="absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_85%)]"
+            >
+                <EmbeddingField pulse={done} onReady={setFieldReady} />
+            </motion.div>
             <motion.div
                 aria-hidden="true"
                 style={{ background: spotlight }}
@@ -176,7 +141,7 @@ export default function Hero() {
                     <div className="p-4 sm:p-5">
                         <p className="sr-only">{queryText}</p>
                         <pre aria-hidden="true" className="min-h-[4.5rem] whitespace-pre-wrap">
-                            <TypedQuery count={typed} />
+                            <TypedText tokens={tokens} count={typed} />
                             {!done && <Caret />}
                         </pre>
 
@@ -225,31 +190,3 @@ const rowVariants = {
     hidden: { opacity: 0, x: -10 },
     shown: { opacity: 1, x: 0, transition: { duration: 0.5, ease: EASE_OUT } },
 };
-
-/** Renders the first `count` characters of the query, keeping syntax colors per token. */
-function TypedQuery({ count }: { count: number }) {
-    return (
-        <>
-            {tokens.map((t, i) => {
-                const visible = count - tokenStarts[i];
-                if (visible <= 0) return null;
-                const part = t.text.slice(0, visible);
-                return (
-                    <span key={i} className={tokenClass[t.kind]}>
-                        {part}
-                    </span>
-                );
-            })}
-        </>
-    );
-}
-
-function Caret() {
-    return (
-        <motion.span
-            className="ml-px inline-block h-[1.1em] w-[0.55em] translate-y-[0.2em] bg-amber"
-            animate={{ opacity: [1, 0] }}
-            transition={{ duration: 0.6, repeat: Infinity, repeatType: "reverse", ease: "linear" }}
-        />
-    );
-}

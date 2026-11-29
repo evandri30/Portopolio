@@ -13,7 +13,11 @@ export default function Experience() {
 
     return (
         <section id="experience" className="py-24 sm:py-32">
-            <SectionHeading title="Experience" rows={experience.length} />
+            <SectionHeading
+                title="Experience"
+                query="SELECT * FROM experience ORDER BY start DESC;"
+                rows={experience.length}
+            />
 
             <ol ref={listRef} className="relative space-y-20 pl-8 sm:pl-12">
                 {/* Rail, and the part of it already "travelled" */}
@@ -55,7 +59,7 @@ export default function Experience() {
 
                                 <ul className="mt-6 max-w-2xl space-y-3 text-text/85">
                                     {job.highlights.map((h, i) => (
-                                        <Reveal as="li" key={h} y={12} delay={i * 0.06} className="relative pl-5 leading-relaxed">
+                                        <Reveal as="li" key={h} row delay={i * 0.08} className="relative pl-5 leading-relaxed">
                                             <span aria-hidden="true" className="absolute top-[0.7em] left-0 h-px w-2.5 bg-amber" />
                                             {h}
                                         </Reveal>
@@ -67,8 +71,8 @@ export default function Experience() {
                                         <Reveal
                                             as="li"
                                             key={t}
-                                            y={8}
-                                            delay={i * 0.04}
+                                            row
+                                            delay={0.2 + i * 0.04}
                                             className="rounded-md border border-line px-2.5 py-1 font-mono text-xs text-muted"
                                         >
                                             {t}

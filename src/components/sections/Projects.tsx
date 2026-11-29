@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import CountUp from "@/components/ui/CountUp";
+import DecodeNumber from "@/components/ui/DecodeNumber";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import SpotlightPanel from "@/components/ui/SpotlightPanel";
@@ -55,6 +55,9 @@ export default function Projects() {
     const { scrollYProgress } = useScroll({ target: sectionRef, offset: [`start ${NAV_H}px`, "end end"] });
     const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.0005 });
     const x = useTransform(smooth, [0, 1], [0, -distance]);
+    // The track leans into fast travel (progress/s → degrees, max 3°) and settles upright when scrolling stops.
+    const reduce = useReducedMotion();
+    const skewX = useTransform(useVelocity(smooth), (v) => (reduce ? 0 : Math.max(-3, Math.min(3, v * 8))));
 
     const pinned = desktop && distance > 0;
 
@@ -68,12 +71,17 @@ export default function Projects() {
         >
             <div className={pinned ? "sticky top-16 flex h-[calc(100svh-4rem)] flex-col justify-center" : ""}>
                 <div ref={contentRef}>
-                    <SectionHeading title="Projects" rows={projects.length} className="mb-10 lg:mb-8" />
+                    <SectionHeading
+                        title="Projects"
+                        query="SELECT * FROM projects;"
+                        rows={projects.length}
+                        className="mb-10 lg:mb-8"
+                    />
 
                     <div ref={viewportRef} className={pinned ? undefined : "lg:overflow-x-auto"}>
                         <motion.div
                             ref={trackRef}
-                            style={pinned ? { x } : undefined}
+                            style={pinned ? { x, skewX } : undefined}
                             className="flex flex-col gap-5 lg:w-max lg:flex-row lg:gap-6"
                         >
                             {projects.map((project) => (
@@ -142,7 +150,7 @@ function ProjectCard({ project }: { project: Project }) {
                                     <div key={m.label} className="flex flex-col-reverse">
                                         <dt className="font-mono text-xs text-muted">{m.label}</dt>
                                         <dd className="text-2xl font-semibold tracking-tight text-amber">
-                                            <CountUp value={m.value} decimals={m.decimals} suffix={m.suffix} />
+                                            <DecodeNumber value={m.value} decimals={m.decimals} suffix={m.suffix} />
                                         </dd>
                                     </div>
                                 ))}
@@ -153,8 +161,8 @@ function ProjectCard({ project }: { project: Project }) {
                                 <Reveal
                                     as="li"
                                     key={t}
-                                    y={8}
-                                    delay={0.3 + i * 0.03}
+                                    row
+                                    delay={0.3 + i * 0.05}
                                     className="rounded-md border border-line px-2 py-0.5 font-mono text-[11px] text-muted"
                                 >
                                     {t}

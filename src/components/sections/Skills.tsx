@@ -12,7 +12,7 @@ const allSkills = skillCategories.flatMap((c) => c.skills);
 export default function Skills() {
     return (
         <section id="skills" className="py-24 sm:py-32">
-            <SectionHeading title="Skills" rows={allSkills.length} />
+            <SectionHeading title="Skills" query="SELECT name FROM skills GROUP BY category;" rows={allSkills.length} />
 
             <Marquee speed={36} className="mx-[calc(50%-50vw)] mb-16">
                 {allSkills.map(({ name, icon: Icon, color }) => (
@@ -54,13 +54,13 @@ function CategoryPanel({ category }: { category: SkillCategory }) {
             </div>
             <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
                 {category.skills.map(({ name, icon: Icon, color }, i) => (
-                    <Reveal as="li" key={name} y={8} delay={i * 0.03} className="group flex items-center gap-2.5 text-text/85">
+                    <Reveal as="li" key={name} row delay={i * 0.04} className="group flex items-start gap-2.5 text-text/85">
                         <Icon
                             style={{ color }}
-                            className="size-[18px] shrink-0 opacity-80 transition-[opacity,transform] duration-300 group-hover:scale-110 group-hover:opacity-100"
+                            className="mt-[3px] size-[18px] shrink-0 opacity-80 transition-[opacity,transform] duration-300 group-hover:scale-110 group-hover:opacity-100"
                             aria-hidden="true"
                         />
-                        <span className="truncate">{name}</span>
+                        <span className="min-w-0">{name}</span>
                     </Reveal>
                 ))}
             </ul>

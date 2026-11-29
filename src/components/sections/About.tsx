@@ -6,7 +6,7 @@ import { profile } from "@/data/profile";
 export default function About() {
     return (
         <section id="about" className="py-24 sm:py-32">
-            <SectionHeading title="About" />
+            <SectionHeading title="About" query="SELECT summary FROM profile;" />
             <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-20">
                 <ScrollText
                     text={profile.summary}
@@ -14,7 +14,7 @@ export default function About() {
                 />
                 <dl className="divide-y divide-line border-y border-line">
                     {profile.facts.map(({ label, value }, i) => (
-                        <Reveal key={label} y={12} delay={i * 0.07} className="py-4">
+                        <Reveal key={label} row delay={i * 0.08} className="py-4">
                             <dt className="font-mono text-xs text-muted">{label}</dt>
                             <dd className="mt-1 text-text">{value}</dd>
                         </Reveal>

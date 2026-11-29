@@ -1,5 +1,5 @@
 import { ArrowUpRight, FileText } from "lucide-react";
-import CountUp from "@/components/ui/CountUp";
+import DecodeNumber from "@/components/ui/DecodeNumber";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import SpotlightPanel from "@/components/ui/SpotlightPanel";
@@ -8,7 +8,7 @@ import { certificatesUrl, certifications, education } from "@/data/experience";
 export default function Credentials() {
     return (
         <section id="education" className="py-24 sm:py-32">
-            <SectionHeading title="Education & certifications" />
+            <SectionHeading title="Education & certifications" query="SELECT * FROM education, certifications;" />
 
             <div className="grid gap-16 lg:grid-cols-2 lg:gap-12">
                 {education.map((ed) => (
@@ -20,7 +20,7 @@ export default function Credentials() {
                         </p>
 
                         <div className="mt-8 flex items-baseline gap-3">
-                            <CountUp
+                            <DecodeNumber
                                 value={ed.gpa}
                                 decimals={2}
                                 className="text-7xl font-bold tracking-[-0.02em] text-amber [font-stretch:88%] sm:text-8xl"
@@ -35,8 +35,8 @@ export default function Credentials() {
                 <Reveal delay={0.1}>
                     <h3 className="font-mono text-sm text-muted">Certifications</h3>
                     <ul className="mt-4 border-t border-line">
-                        {certifications.map(({ name, issuer, date }, i) => (
-                            <Reveal as="li" key={name} y={12} delay={i * 0.08} className="group relative border-b border-line py-6">
+                        {certifications.map(({ name, issuer, date, detail }, i) => (
+                            <Reveal as="li" key={name} row delay={i * 0.08} className="group relative border-b border-line py-6">
                                 <span
                                     aria-hidden="true"
                                     className="absolute -bottom-px left-0 h-px w-full origin-left scale-x-0 bg-amber transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-x-100"
@@ -46,6 +46,7 @@ export default function Credentials() {
                                     <span>{issuer}</span>
                                     <span className="font-mono text-sm">{date}</span>
                                 </div>
+                                {detail && <p className="mt-2 text-sm leading-relaxed text-muted/80">{detail}</p>}
                             </Reveal>
                         ))}
                     </ul>
@@ -84,7 +85,7 @@ export default function Credentials() {
                                             <div key={m.label} className="flex flex-col-reverse">
                                                 <dt className="font-mono text-xs text-muted">{m.label}</dt>
                                                 <dd className="text-3xl font-semibold tracking-tight text-amber">
-                                                    <CountUp value={m.value} decimals={m.decimals} suffix={m.suffix} />
+                                                    <DecodeNumber value={m.value} decimals={m.decimals} suffix={m.suffix} />
                                                 </dd>
                                             </div>
                                         ))}

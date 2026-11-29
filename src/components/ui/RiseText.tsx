@@ -10,13 +10,13 @@ const word = {
 };
 
 /** Text whose words rise out of a mask one after another the first time it scrolls into view. */
-export default function RiseText({ text }: { text: string }) {
+export default function RiseText({ text, delay = 0 }: { text: string; delay?: number }) {
     return (
         <motion.span
             initial="hidden"
             whileInView="shown"
             viewport={{ once: true, margin: "-80px 0px" }}
-            variants={{ shown: { transition: { staggerChildren: 0.06 } } }}
+            variants={{ shown: { transition: { staggerChildren: 0.06, delayChildren: delay } } }}
         >
             {text.split(" ").map((w, i) => (
                 <Fragment key={i}>
