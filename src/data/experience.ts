@@ -7,7 +7,7 @@ export const experience: Experience[] = [
         period: "Sep 2026 – Present",
         current: true,
         highlights: [
-            "Grading AI: Solo-built an end-to-end LLM pre-grading system (Qwen) for Pusdik MK's e-learning platform whose draft essay scores land within ±5 points of human graders (Next.js, FastAPI, PostgreSQL, pgvector, Redis, Docker).",
+            "Grading AI: Solo-built an end-to-end LLM pre-grading system (Qwen) for Pusdik MK's e-learning platform whose draft essay scores land within ±0.5 points of human graders (Next.js, FastAPI, PostgreSQL, pgvector, Redis, Docker).",
             "Reduced first-pass grading from months of manual work to ~10 minutes per 100 essays, so the grading team reviews AI drafts instead of scoring every essay from scratch.",
             "SIMPONI Chatbot: Delivered a working RAG chatbot for SIMPONI, MK's in-house HR system, as the sole developer, so HR bureau (SDMO) staff can query employee data and HR documents in natural language.",
             "Ingestion pipeline: Designed the PostgreSQL pgvector schema and wrote a CLI pipeline (PDF parsing, chunking, embedding) that indexed ~1,000 pages of HR documents as the chatbot's retrieval layer.",
@@ -23,6 +23,7 @@ export const experience: Experience[] = [
         highlights: [
             "Developed core pages (login, signup, home, inventory, settings) of SparePart Monitoring, a now-live web app that replaced paper spare part records with a shared database for 5 departments, so records no longer have to move between the Jakarta office and the Tangerang operations site.",
             "Translated Figma designs into Laravel Blade views wired to backend endpoints as frontend developer, working in Jira sprints with Git branching.",
+            "Wrote the Business Requirements Document (BRD) and Functional Requirements Document (FRD), defining the business needs and system features the team built against.",
         ],
         tech: ["Laravel", "Blade", "Figma", "Git", "Jira"],
     },

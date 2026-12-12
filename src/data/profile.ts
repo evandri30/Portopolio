@@ -12,7 +12,7 @@ export const profile: Profile = {
     tagline:
         "Software and data engineer building AI-powered web applications and the data pipelines and analysis behind them.",
     summary:
-        "Informatics graduate (GPA 3.85/4.00) and BNSP-certified Associate Data Engineer who builds AI-powered web applications end to end, along with the data pipelines and analysis behind them. Solo-built two AI systems at Mahkamah Konstitusi: an LLM essay pre-grading system that drafts scores for 100 essays in ~10 minutes within ±5 points of human graders, and a RAG chatbot over ~1,000 pages of HR documents. Hands-on with TypeScript (Next.js, React), Python (FastAPI, pandas), PHP (Laravel), SQL (PostgreSQL, BigQuery), and Docker.",
+        "Informatics graduate (GPA 3.85/4.00) and BNSP-certified Associate Data Engineer who builds AI-powered web applications end to end, along with the data pipelines and analysis behind them. Solo-built two AI systems at Mahkamah Konstitusi: an LLM essay pre-grading system that drafts scores for 100 essays in ~10 minutes within ±0.5 points of human graders, and a RAG chatbot over ~1,000 pages of HR documents. Hands-on with TypeScript (Next.js, React), Python (FastAPI, pandas), PHP (Laravel), SQL (PostgreSQL, BigQuery), and Docker.",
     contactHeadline: "Got something that needs building? Let's talk.",
     queryResult: [
         { column: "role", value: role },
