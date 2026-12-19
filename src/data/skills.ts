@@ -1,13 +1,13 @@
 import {
     FaBrain, FaChartBar, FaCode, FaDatabase, FaExchangeAlt, FaLayerGroup, FaProjectDiagram,
-    FaSearch, FaServer, FaStream, FaVectorSquare,
+    FaSearch, FaServer, FaStream, FaTheaterMasks, FaVectorSquare,
 } from "react-icons/fa";
 import {
     SiJavascript, SiTypescript, SiPhp, SiPython, SiNodedotjs, SiExpress,
     SiLaravel, SiHtml5, SiReact, SiNextdotjs, SiTailwindcss, SiBootstrap, SiSass,
     SiMongodb, SiMysql, SiPostgresql, SiRedis, SiPrisma, SiGit, SiGithub, SiLooker,
     SiGooglebigquery, SiPostman, SiEslint, SiGnubash, SiFigma, SiFastapi, SiDocker,
-    SiPandas, SiNumpy, SiStreamlit, SiJira, SiQwen, SiUltralytics,
+    SiPandas, SiNumpy, SiStreamlit, SiJira, SiQwen, SiUltralytics, SiK6,
 } from "react-icons/si";
 import type { SkillCategory, SpokenLanguage } from "@/types";
 
@@ -96,6 +96,8 @@ export const skillCategories: SkillCategory[] = [
             { name: "Jira", icon: SiJira, color: "#2684FF" },
             { name: "Bash", icon: SiGnubash, color: "#4EAA25" },
             { name: "ESLint", icon: SiEslint, color: "#8080F2" },
+            { name: "K6", icon: SiK6, color: "#7D64FF" },
+            { name: "Playwright", icon: FaTheaterMasks, color: MUTED },
         ],
     },
 ];

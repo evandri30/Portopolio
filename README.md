@@ -2,7 +2,7 @@
 
 Personal portfolio of **Evandri Ridho Hasmono**, Software & Data Engineer. The site is designed as a SQL console: the hero types a query and "returns" my profile as a Postgres record, and the rest of the page walks through my experience, projects, skills, and credentials.
 
-**Live:** [portopolio-ivory.vercel.app](https://portopolio-ivory.vercel.app)
+**Live:** [portopolio-tan.vercel.app](https://portopolio-tan.vercel.app)
 
 ![Portfolio hero: a SQL query returning the profile as a psql record](docs/preview.png)
 
