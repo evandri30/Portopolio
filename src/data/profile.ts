@@ -34,3 +34,8 @@ export const profile: Profile = {
         { label: "LinkedIn", href: "https://www.linkedin.com/in/evandriridho", icon: FaLinkedin },
     ],
 };
+
+/** The SQL the hero types, built from the columns the profile "returns". Also on the OG image and the PDF cover. */
+export const heroQuery = `SELECT ${profile.queryResult.map((c) => c.column).join(", ")}
+FROM engineers
+WHERE name = '${profile.shortName}';`;

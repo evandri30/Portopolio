@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import {
     motion,
     useAnimationFrame,
+    useInView,
     useMotionValue,
     useReducedMotion,
     useScroll,
@@ -29,13 +30,15 @@ export default function Marquee({ children, speed = 40, className }: MarqueeProp
     const velocity = useRef(1);
     const [hovered, setHovered] = useState(false);
     const reduce = useReducedMotion();
+    // Off screen it would otherwise keep running (and measuring) every frame for the life of the page.
+    const inView = useInView(trackRef);
     const x = useTransform(offset, (v) => `${v}px`);
     const { scrollY } = useScroll();
     const scrollSpeed = useSpring(useVelocity(scrollY), { stiffness: 300, damping: 50 });
 
     useAnimationFrame((_, delta) => {
         const track = trackRef.current;
-        if (!track || reduce) return;
+        if (!track || reduce || !inView) return;
         // Ease the velocity toward 0 on hover and back to 1 afterwards.
         velocity.current += ((hovered ? 0 : 1) - velocity.current) * 0.06;
         // Up to 4x extra speed while scrolling, in either direction (px/s of scroll → multiplier).

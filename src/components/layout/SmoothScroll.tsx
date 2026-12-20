@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactLenis } from "lenis/react";
+import "lenis/dist/lenis.css";
 
 /**
  * Lenis smooth scrolling for the whole page. Lenis honors `prefers-reduced-motion`
@@ -8,7 +9,8 @@ import { ReactLenis } from "lenis/react";
  */
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
     return (
-        <ReactLenis root options={{ lerp: 0.1, anchors: { offset: -72 } }}>
+        // Anchor jumps use the sections' CSS `scroll-margin-top`, which Lenis already applies; an offset here would add to it.
+        <ReactLenis root options={{ lerp: 0.1, anchors: true }}>
             {children}
         </ReactLenis>
     );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import DecodeNumber from "@/components/ui/DecodeNumber";
@@ -10,8 +10,6 @@ import SpotlightPanel from "@/components/ui/SpotlightPanel";
 import { projects } from "@/data/projects";
 import { EASE_OUT } from "@/lib/motion";
 import type { Project } from "@/types";
-
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Height of the fixed navbar (`h-16`) the pinned block sits under, and of the progress bar below the cards. */
 const NAV_H = 64;
@@ -29,7 +27,7 @@ export default function Projects() {
     const [distance, setDistance] = useState(0);
     const [desktop, setDesktop] = useState(false);
 
-    useIsoLayoutEffect(() => {
+    useLayoutEffect(() => {
         const mq = window.matchMedia("(min-width: 1024px)");
         const measure = () => {
             const content = contentRef.current;

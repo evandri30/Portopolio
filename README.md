@@ -25,6 +25,7 @@ Personal portfolio of **Evandri Ridho Hasmono**, Software & Data Engineer. The s
 - [Tailwind CSS v4](https://tailwindcss.com), configured CSS-first in `src/app/globals.css`
 - [Framer Motion](https://motion.dev) for scroll-linked and interaction animations
 - [Lenis](https://lenis.darkroom.engineering) for smooth scrolling
+- [three.js](https://threejs.org) for the hero's 3D embedding field (loaded on demand, desktop with a mouse only)
 - [lucide-react](https://lucide.dev) for UI icons, [react-icons](https://react-icons.github.io/react-icons/) for tech logos
 - Fonts: Bricolage Grotesque and JetBrains Mono via `next/font`
 - Deployed on [Vercel](https://vercel.com)
@@ -50,6 +51,8 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run build` | Production build (must pass before shipping) |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
+| `npm test` | Check that files linked from `src/data/` (CV, thesis) exist in `public/` |
+| `node scripts/portfolio-pdf.mjs` | Regenerate `Portfolio_Evandri_Ridho_Hasmono.pdf` from `src/data/` (needs Chrome; set `CHROME_PATH` if it lives elsewhere) |
 
 ## Project structure
 
@@ -63,11 +66,14 @@ src/
   components/
     sections/              Hero, About, Experience, Projects, Skills, Credentials, Contact
     layout/                Navbar, Footer, MotionProvider, SmoothScroll
-    ui/                    Reveal, SectionHeading, QueryLine, ScrollText, DecodeNumber, Marquee, SpotlightPanel
+    ui/                    Reveal, RiseText, SectionHeading, QueryLine, ScrollText, DecodeNumber, Marquee,
+                           SpotlightPanel, EmbeddingField
   data/                    all site content (see below)
-  lib/motion.ts            shared easing
+  lib/                     shared easing, three.js hero scene
   types/index.ts           content types
 public/cv/                 the downloadable CV
+scripts/portfolio-pdf.mjs  prints src/data as the portfolio PDF
+test/                      data checks (npm test)
 ```
 
 ## Editing content
@@ -76,13 +82,13 @@ All copy lives in typed files under `src/data/`. Components only render it, so u
 
 | File | Content |
 | --- | --- |
-| `profile.ts` | Name, role, tagline, summary, hero query result, quick facts, socials, CV file |
+| `profile.ts` | Name, role, tagline, summary, hero query and its result, quick facts, socials, CV file |
 | `experience.ts` | Work experience, education, certifications |
 | `projects.ts` | Projects, including optional metrics and live link |
 | `skills.ts` | Skill categories (with brand icons), soft skills, spoken languages |
 | `navigation.ts` | Navbar links; each `href` must match a section `id` |
 
-The CV in `public/cv/CV_Evandri_Ridho_Hasmono.pdf` is the source of truth. When it changes, replace the PDF and re-sync the files in `src/data/` against it. Projects list personal, academic, and bootcamp work only; work done for an employer belongs in Experience.
+The CV in `public/cv/CV_Evandri_Ridho_Hasmono.pdf` is the source of truth. When it changes, replace the PDF and re-sync the files in `src/data/` against it. After any change to `src/data/`, regenerate the portfolio PDF with `node scripts/portfolio-pdf.mjs`. Projects list personal, academic, and bootcamp work only; work done for an employer belongs in Experience.
 
 ## Deployment
 

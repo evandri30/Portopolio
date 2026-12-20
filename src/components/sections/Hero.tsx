@@ -5,24 +5,20 @@ import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useScroll,
 import { Download } from "lucide-react";
 import EmbeddingField from "@/components/ui/EmbeddingField";
 import { Caret, PROMPT, TypedText, tokenizeSql, useTypewriter } from "@/components/ui/QueryLine";
-import { profile } from "@/data/profile";
+import { heroQuery, profile } from "@/data/profile";
 import { EASE_OUT } from "@/lib/motion";
 
 const NAME_DELAY = 0.15;
 const TYPE_START_MS = 900;
 const TYPE_MS = 28;
 
-/** The hero query, built from the columns the profile "returns". */
-const queryText = `SELECT ${profile.queryResult.map((c) => c.column).join(", ")}
-FROM engineers
-WHERE name = '${profile.shortName}';`;
-const tokens = tokenizeSql(queryText);
+const tokens = tokenizeSql(heroQuery);
 
 export default function Hero() {
     const reduce = useReducedMotion();
-    const typed = useTypewriter(queryText.length, true, { delay: TYPE_START_MS, speed: TYPE_MS });
-    const done = typed >= queryText.length;
-    // SPIKE: the 3D embedding field replaces the dot grid once its first frame is drawn.
+    const typed = useTypewriter(heroQuery.length, true, { delay: TYPE_START_MS, speed: TYPE_MS });
+    const done = typed >= heroQuery.length;
+    // The 3D embedding field replaces the dot grid once its first frame is drawn.
     const [fieldReady, setFieldReady] = useState(false);
 
     // Pointer-following spotlight over the dot grid.
@@ -139,7 +135,7 @@ export default function Hero() {
                     </div>
 
                     <div className="p-4 sm:p-5">
-                        <p className="sr-only">{queryText}</p>
+                        <p className="sr-only">{heroQuery}</p>
                         <pre aria-hidden="true" className="min-h-[4.5rem] whitespace-pre-wrap">
                             <TypedText tokens={tokens} count={typed} />
                             {!done && <Caret />}

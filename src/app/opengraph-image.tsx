@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { profile } from "@/data/profile";
+import { heroQuery, profile } from "@/data/profile";
 
 export const alt = `${profile.name}, ${profile.role}`;
 export const size = { width: 1200, height: 630 };
@@ -22,14 +22,16 @@ export default function OpengraphImage() {
                 }}
             >
                 <div style={{ display: "flex", flexDirection: "column", fontSize: 30, lineHeight: 1.5 }}>
-                    <div style={{ display: "flex" }}>
-                        <span style={{ color: "#f3b33d" }}>SELECT&nbsp;</span>
-                        <span style={{ color: "#8b98ab" }}>{profile.queryResult.map((c) => c.column).join(", ")}</span>
-                    </div>
-                    <div style={{ display: "flex" }}>
-                        <span style={{ color: "#f3b33d" }}>FROM&nbsp;</span>
-                        <span style={{ color: "#8b98ab" }}>engineers</span>
-                    </div>
+                    {/* Each line of the hero query starts with its keyword (SELECT, FROM, WHERE). */}
+                    {heroQuery.split("\n").map((line) => {
+                        const [keyword, ...rest] = line.split(" ");
+                        return (
+                            <div key={line} style={{ display: "flex" }}>
+                                <span style={{ color: "#f3b33d" }}>{keyword}&nbsp;</span>
+                                <span style={{ color: "#8b98ab" }}>{rest.join(" ")}</span>
+                            </div>
+                        );
+                    })}
                     <div style={{ display: "flex", color: "#4fc1b0", marginTop: 12 }}>(1 row)</div>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column" }}>

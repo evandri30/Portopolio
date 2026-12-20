@@ -1,4 +1,4 @@
-// SPIKE (throwaway): hero "embedding space". Only ever loaded through a dynamic import, so three.js
+// Hero "embedding space" (three.js). Only ever loaded through a dynamic import, so three.js
 // stays out of the initial bundle.
 import {
     BufferAttribute,

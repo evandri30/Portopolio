@@ -52,9 +52,13 @@ export default function DecodeNumber({ value, decimals = 0, suffix = "", classNa
         return () => controls.stop();
     }, [inView, reduce, num, suffix]);
 
+    // The animated span shows zeros and random digits on the way, so assistive tech reads the sr-only copy instead.
     return (
-        <span ref={ref} className={`tabular-nums ${className ?? ""}`}>
-            {num + suffix}
-        </span>
+        <>
+            <span ref={ref} aria-hidden="true" className={`tabular-nums ${className ?? ""}`}>
+                {num + suffix}
+            </span>
+            <span className="sr-only">{num + suffix}</span>
+        </>
     );
 }

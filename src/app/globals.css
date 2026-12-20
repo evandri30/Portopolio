@@ -44,20 +44,6 @@ section[id] {
   scroll-margin-top: 5rem;
 }
 
-/* Lenis (lenis/dist/lenis.css isn't exported by the package). */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis:not(.lenis-autoToggle).lenis-stopped {
-  overflow: clip;
-}
-
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html:not(.lenis) {
     scroll-behavior: smooth;

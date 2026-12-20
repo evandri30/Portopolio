@@ -26,7 +26,12 @@ export default function Navbar() {
             .filter((el): el is HTMLElement => el !== null);
         const observer = new IntersectionObserver(
             (entries) => {
-                for (const entry of entries) if (entry.isIntersecting) setActive(`#${entry.target.id}`);
+                for (const entry of entries) {
+                    const href = `#${entry.target.id}`;
+                    // Clear it when the active section leaves (e.g. back up in the hero, which has no nav link).
+                    if (entry.isIntersecting) setActive(href);
+                    else setActive((a) => (a === href ? null : a));
+                }
             },
             { rootMargin: "-50% 0px -50% 0px" },
         );

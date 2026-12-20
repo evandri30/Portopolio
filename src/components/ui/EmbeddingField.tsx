@@ -11,7 +11,7 @@ type EmbeddingFieldProps = {
 };
 
 /**
- * SPIKE: ~1,000 "document chunk" vectors drifting in 3D. The pointer is the query vector and its nearest
+ * ~1,000 "document chunk" vectors drifting in 3D. The pointer is the query vector and its nearest
  * neighbours light up amber, like a pgvector similarity search. Mouse devices only: not started on touch screens,
  * under reduced motion or without WebGL, so the caller's static fallback stays.
  */

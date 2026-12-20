@@ -11,6 +11,7 @@ Single-page personal portfolio. Goal: the site must reflect the CV accurately an
 - If site copy and the CV disagree, the CV wins. Never invent metrics, dates, employers, or tech that are not in the CV. If something seems missing, ask instead of guessing.
 - The hospital database design is the BNSP assessment: it lives in that certification's `detail`, not in Projects (as on the CV).
 - When the CV PDF is replaced, re-sync every file in `src/data/` against it.
+- After any change to `src/data/`, regenerate the committed portfolio PDF (`Portfolio_Evandri_Ridho_Hasmono.pdf`, repo root) with `node scripts/portfolio-pdf.mjs` (set `CHROME_PATH` if Chrome is elsewhere). Nothing rebuilds it automatically.
 - Do not put the phone number on the site unless explicitly asked. Email, LinkedIn and GitHub (in `src/data/profile.ts`) are fine.
 
 ## Stack
@@ -18,6 +19,7 @@ Single-page personal portfolio. Goal: the site must reflect the CV accurately an
 - Next.js 16 (App Router, Turbopack) · React 19 · TypeScript 5 (strict)
 - Tailwind CSS v4 (CSS-first config in `src/app/globals.css` via `@theme`, no `tailwind.config.*`). Only default palette steps exist (50, 100–900, 950) — classes like `neutral-350` silently do nothing.
 - framer-motion 14 for animation, lucide-react 1.x for UI icons, react-icons (`react-icons/si`, `react-icons/fa`) for tech/brand logos
+- three.js for the hero's 3D embedding field (`lib/embeddingScene.ts`): dynamic import, desktop + mouse + no reduced motion only; the dot grid is the fallback
 - Node 24+ locally; deploy target is Vercel (static prerender)
 
 When unsure about an API of these libraries, look it up via the context7 MCP instead of relying on memory — several had breaking majors recently (e.g. react-icons 5.7 renamed `SiCss3` → `SiCss`; lucide 1.x dropped brand icons, so brand logos come from react-icons).
@@ -27,7 +29,9 @@ When unsure about an API of these libraries, look it up via the context7 MCP ins
 ```bash
 npm run dev     # http://localhost:3000
 npm run lint
+npm test        # files linked from src/data (CV, thesis) exist in public/
 npm run build   # must pass before a change is considered done
+node scripts/portfolio-pdf.mjs   # regenerate the portfolio PDF from src/data
 ```
 
 `.claude/launch.json` has a `dev` config for the in-app browser preview.
@@ -42,15 +46,16 @@ src/
     sections/     one file per page section: Hero, About, Experience, Projects, Skills, Credentials, Contact
     layout/       Navbar, Footer, MotionProvider, SmoothScroll (Lenis)
     ui/           shared primitives: Reveal (`as`/`y`/`delay` for staggered lists, `row` for streamed result rows), RiseText, SectionHeading,
-                  ScrollText, DecodeNumber, QueryLine, Marquee, SpotlightPanel
+                  ScrollText, DecodeNumber, QueryLine, Marquee, SpotlightPanel, EmbeddingField
   data/           ALL content, typed, plain .ts (no JSX)
-                  profile.ts (name, tagline, summary, hero query result, facts, socials, cvs),
+                  profile.ts (name, tagline, summary, hero query + result, facts, socials, cvs),
                   experience.ts (experience, education, certifications), projects.ts, skills.ts
                   (skill categories, soft skills, spoken languages), navigation.ts
-  lib/motion.ts   shared easing (EASE_OUT)
+  lib/            motion.ts (shared easing EASE_OUT), embeddingScene.ts (three.js hero scene)
   types/index.ts  every content type in one file; import via `@/types`
-public/images/    project screenshots
 public/cv/        the downloadable CV
+scripts/          portfolio-pdf.mjs (prints src/data as the portfolio PDF)
+test/             data.test.mjs (node:test, run with `npm test`)
 ```
 
 Section order: Hero → About → Experience → Projects → Skills → Education & Certifications (`#education`) → Contact.
@@ -59,7 +64,7 @@ Rules:
 - **Content lives in `src/data/`, never hardcoded in components.** Components only render data. Data files hold no JSX/className markup — icons are stored as `IconType` references and brand colors as hex strings; the component decides how to render them.
 - New section → `components/sections/X.tsx` + `<section id="x">` + entry in `data/navigation.ts` + add to `page.tsx`.
 - Use `<SectionHeading>` (always pass a `query`; pass `rows` when the section is a list) and `<Reveal>` instead of re-writing heading/motion markup.
-- `page.tsx`, `layout.tsx` and static sections (`About`, `Credentials`) stay server components. Add `"use client"` only to files that use hooks or `motion.*` directly.
+- `page.tsx`, `layout.tsx` and static sections (`About`, `Skills`, `Credentials`) stay server components. Add `"use client"` only to files that use hooks or `motion.*` directly.
 - `MotionProvider` sets `reducedMotion="user"`; Lenis honors reduced motion itself. Don't add raw CSS keyframe animations. Never branch render output on `useReducedMotion()` (server and client differ → hydration error); act on it inside effects.
 - `html`/`body` use `overflow-x: clip` so the pinned project gallery can bleed past the edges; don't change it to `hidden` (breaks `position: sticky`).
 - Path alias `@/*` → `src/*`.
@@ -76,6 +81,6 @@ The site speaks the language of a data engineer: the hero types a SQL query and 
 
 ## Done means
 
-1. `npm run lint` and `npm run build` pass.
+1. `npm run lint`, `npm test` and `npm run build` pass.
 2. The page was checked in the browser (desktop and ~375px mobile width) with no console errors and no horizontal scroll.
 3. Every changed piece of copy was checked against the CV.

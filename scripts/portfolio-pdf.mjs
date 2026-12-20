@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { profile } from "../src/data/profile.ts";
+import { heroQuery, profile } from "../src/data/profile.ts";
 import { experience, education, certifications, certificatesUrl } from "../src/data/experience.ts";
 import { projects } from "../src/data/projects.ts";
 import { skillCategories, spokenLanguages } from "../src/data/skills.ts";
@@ -38,7 +38,6 @@ const heading = (title, query, n) => `
   <div class="sh-row"><h2>${esc(title)}</h2>${n ? rows(n) : ""}</div>
 </header>`;
 
-const queryText = `SELECT ${profile.queryResult.map((c) => c.column).join(", ")}\nFROM engineers\nWHERE name = '${profile.shortName}';`;
 const github = profile.socials.find((s) => s.label === "GitHub");
 const linkedin = profile.socials.find((s) => s.label === "LinkedIn");
 const contacts = [
@@ -194,7 +193,7 @@ h3 { font-size: 13.5pt; font-weight: 700; }
   <div class="console">
     <div class="console-bar"><i></i><i></i><i></i><span>psql: ${host(SITE)}</span></div>
     <div class="console-body">
-      <pre><span class="prompt">${PROMPT}</span> ${sql(queryText)}</pre>
+      <pre><span class="prompt">${PROMPT}</span> ${sql(heroQuery)}</pre>
       <div class="record">
         <p>-[ RECORD 1 ]</p>
         <dl>${profile.queryResult.map((r) => `<div><dt>${esc(r.column)}</dt><span>|</span><dd>${esc(r.value)}</dd></div>`).join("")}</dl>
