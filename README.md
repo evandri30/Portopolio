@@ -14,7 +14,7 @@ Personal portfolio of **Evandri Ridho Hasmono**, Software & Data Engineer. The s
 | **About** | Summary from the CV, revealed word by word on scroll, plus quick facts |
 | **Experience** | Timeline of internships at Mahkamah Konstitusi RI and PT Pelita Air Service, with a rail that draws as you scroll |
 | **Projects** | Personal, academic, and bootcamp projects with model metrics that count up; a pinned horizontal gallery on desktop |
-| **Skills** | Languages & frameworks, data & tools, soft skills, and spoken languages |
+| **Skills** | Technical skills by category, as on the CV, and spoken languages |
 | **Education & certifications** | Gunadarma University (GPA 3.85 / 4.00), certifications, and the thesis |
 | **Contact** | Email (with copy-to-clipboard), GitHub, and LinkedIn |
 
@@ -51,7 +51,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run build` | Production build (must pass before shipping) |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
-| `npm test` | Check that files linked from `src/data/` (CV, thesis) exist in `public/` |
+| `npm test` | Check that linked files (CV, thesis) exist in `public/`, every navbar link has its section, and the job shown as "currently" is current |
 | `node scripts/portfolio-pdf.mjs` | Regenerate `Portfolio_Evandri_Ridho_Hasmono.pdf` from `src/data/` (needs Chrome; set `CHROME_PATH` if it lives elsewhere) |
 
 ## Project structure
@@ -69,7 +69,7 @@ src/
     ui/                    Reveal, RiseText, SectionHeading, QueryLine, ScrollText, DecodeNumber, Marquee,
                            SpotlightPanel, EmbeddingField
   data/                    all site content (see below)
-  lib/                     shared easing, three.js hero scene
+  lib/                     shared easing, section SQL queries, three.js hero scene
   types/index.ts           content types
 public/cv/                 the downloadable CV
 scripts/portfolio-pdf.mjs  prints src/data as the portfolio PDF
@@ -85,7 +85,7 @@ All copy lives in typed files under `src/data/`. Components only render it, so u
 | `profile.ts` | Name, role, tagline, summary, hero query and its result, quick facts, socials, CV file |
 | `experience.ts` | Work experience, education, certifications |
 | `projects.ts` | Projects, including optional metrics and live link |
-| `skills.ts` | Skill categories (with brand icons), soft skills, spoken languages |
+| `skills.ts` | Skill categories (with brand icons), spoken languages |
 | `navigation.ts` | Navbar links; each `href` must match a section `id` |
 
 The CV in `public/cv/CV_Evandri_Ridho_Hasmono.pdf` is the source of truth. When it changes, replace the PDF and re-sync the files in `src/data/` against it. After any change to `src/data/`, regenerate the portfolio PDF with `node scripts/portfolio-pdf.mjs`. Projects list personal, academic, and bootcamp work only; work done for an employer belongs in Experience.

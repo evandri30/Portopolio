@@ -1,7 +1,7 @@
 // Renders the portfolio from src/data into a print layout and saves it as a PDF with headless Chrome.
 // Run: node scripts/portfolio-pdf.mjs   (Node 23.6+ loads the .ts data files directly; set CHROME_PATH if Chrome lives elsewhere)
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, existsSync } from "node:fs";
+import { mkdtempSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -11,16 +11,16 @@ import { heroQuery, profile } from "../src/data/profile.ts";
 import { experience, education, certifications, certificatesUrl } from "../src/data/experience.ts";
 import { projects } from "../src/data/projects.ts";
 import { skillCategories, spokenLanguages } from "../src/data/skills.ts";
+import { PROMPT, queries, tokenizeSql } from "../src/lib/sql.ts";
 
 const SITE = "https://portopolio-tan.vercel.app";
-const PROMPT = "portfolio=#";
 const OUT = resolve("Portfolio_Evandri_Ridho_Hasmono.pdf");
 const CHROME = process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const host = (url) => url.replace(/^https?:\/\/(www\.)?/, "");
-const KEYWORDS = new Set(["SELECT", "FROM", "WHERE", "ORDER", "GROUP", "BY", "DESC", "ASC"]);
-const sql = (q) => esc(q).replace(/'[^']*'|\b[A-Z]+\b/g, (t) => (KEYWORDS.has(t) ? `<b class="kw">${t}</b>` : t.startsWith("'") ? `<span class="str">${t}</span>` : t));
+const sqlTags = { keyword: (t) => `<b class="kw">${t}</b>`, string: (t) => `<span class="str">${t}</span>`, plain: (t) => t };
+const sql = (q) => `<span class="prompt">${PROMPT}</span>${tokenizeSql(q).map((t) => sqlTags[t.kind](esc(t.text))).join("")}`;
 // Data stores brand colors tuned for the dark site; the near-white ones become ink on paper.
 const icon = (Icon, color) => renderToStaticMarkup(createElement(Icon, { size: 12, color: color === "#E4E9F0" ? "#0D1520" : color, "aria-hidden": true }));
 const metric = (m) => `${m.value.toFixed(m.decimals)}${m.suffix}`;
@@ -34,7 +34,7 @@ const lead = (h) => {
 
 const heading = (title, query, n) => `
 <header class="sh">
-  <p class="q"><span class="prompt">${PROMPT}</span> ${sql(query)}</p>
+  <p class="q">${sql(query)}</p>
   <div class="sh-row"><h2>${esc(title)}</h2>${n ? rows(n) : ""}</div>
 </header>`;
 
@@ -193,7 +193,7 @@ h3 { font-size: 13.5pt; font-weight: 700; }
   <div class="console">
     <div class="console-bar"><i></i><i></i><i></i><span>psql: ${host(SITE)}</span></div>
     <div class="console-body">
-      <pre><span class="prompt">${PROMPT}</span> ${sql(heroQuery)}</pre>
+      <pre>${sql(heroQuery)}</pre>
       <div class="record">
         <p>-[ RECORD 1 ]</p>
         <dl>${profile.queryResult.map((r) => `<div><dt>${esc(r.column)}</dt><span>|</span><dd>${esc(r.value)}</dd></div>`).join("")}</dl>
@@ -205,13 +205,13 @@ h3 { font-size: 13.5pt; font-weight: 700; }
 </section>
 
 <section class="s">
-  ${heading("About", "SELECT summary FROM profile;")}
+  ${heading("About", queries.about)}
   <p class="summary">${esc(profile.summary)}</p>
   <dl class="facts">${profile.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join("")}</dl>
 </section>
 
 <section class="s">
-  ${heading("Experience", "SELECT * FROM experience ORDER BY start DESC;", experience.length)}
+  ${heading("Experience", queries.experience, experience.length)}
   ${experience.map((j) => `
   <article class="job">
     <div class="p-top"><h3>${esc(j.role)}</h3><p class="period">${j.current ? `<span class="badge">current</span>` : ""}${esc(j.period)}</p></div>
@@ -222,7 +222,7 @@ h3 { font-size: 13.5pt; font-weight: 700; }
 </section>
 
 <section class="s">
-  ${heading("Projects", "SELECT * FROM projects;", projects.length)}
+  ${heading("Projects", queries.projects, projects.length)}
   ${projects.map((p) => `
   <article class="project">
     <div class="p-top"><h3>${esc(p.title)}</h3><span class="period">${esc(p.period)}</span></div>
@@ -234,7 +234,7 @@ h3 { font-size: 13.5pt; font-weight: 700; }
 </section>
 
 <section class="s">
-  ${heading("Skills", "SELECT name FROM skills GROUP BY category;", allSkills)}
+  ${heading("Skills", queries.skills, allSkills)}
   <div class="skills">${skillCategories.map((c) => `
     <div class="cat"><h3>${esc(c.title)}</h3><ul>${c.skills.map((s) => `<li>${icon(s.icon, s.color)}${esc(s.name)}</li>`).join("")}</ul></div>`).join("")}
   </div>
@@ -242,7 +242,7 @@ h3 { font-size: 13.5pt; font-weight: 700; }
 </section>
 
 <section class="s">
-  ${heading("Education & certifications", "SELECT * FROM education, certifications;")}
+  ${heading("Education & certifications", queries.education)}
   <article class="edu">
     <div class="p-top">
       <div><h3>${esc(edu.degree)}</h3><p class="company">${esc(edu.institution)}, ${esc(edu.location)}</p><p class="period" style="margin-top:1mm">${esc(edu.period)}</p></div>
@@ -265,7 +265,7 @@ h3 { font-size: 13.5pt; font-weight: 700; }
   </div>`).join("")}
 
   <div class="contact">
-    <p class="q"><span class="prompt">${PROMPT}</span> ${sql("SELECT email, linkedin, github FROM contact;")}</p>
+    <p class="q">${sql("SELECT email, linkedin, github FROM contact;")}</p>
     <h2>${esc(profile.contactHeadline)}</h2>
     <dl>${contactList}</dl>
   </div>
@@ -276,6 +276,9 @@ h3 { font-size: 13.5pt; font-weight: 700; }
 if (!existsSync(CHROME)) throw new Error(`Chrome not found at ${CHROME}; set CHROME_PATH.`);
 const htmlPath = join(mkdtempSync(join(tmpdir(), "portfolio-pdf-")), "portfolio.html");
 writeFileSync(htmlPath, html);
+const startedAt = Date.now();
 // virtual-time-budget gives the web fonts time to load before printing.
 execFileSync(CHROME, ["--headless", "--disable-gpu", "--no-pdf-header-footer", "--virtual-time-budget=15000", `--print-to-pdf=${OUT}`, pathToFileURL(htmlPath).href], { stdio: "inherit" });
+// Chrome exits with 0 even when it could not write the file, e.g. because the PDF is open in another program.
+if (!existsSync(OUT) || statSync(OUT).mtimeMs < startedAt) throw new Error(`Chrome did not write ${OUT}. Close the PDF if it is open, then run this again.`);
 console.log(`Saved ${OUT}\nHTML: ${htmlPath}`);

@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
+import { useLenis } from "lenis/react";
 import { ArrowUpRight } from "lucide-react";
 import DecodeNumber from "@/components/ui/DecodeNumber";
 import Reveal from "@/components/ui/Reveal";
@@ -9,6 +10,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import SpotlightPanel from "@/components/ui/SpotlightPanel";
 import { projects } from "@/data/projects";
 import { EASE_OUT } from "@/lib/motion";
+import { queries } from "@/lib/sql";
 import type { Project } from "@/types";
 
 /** Height of the fixed navbar (`h-16`) the pinned block sits under, and of the progress bar below the cards. */
@@ -26,6 +28,7 @@ export default function Projects() {
     const trackRef = useRef<HTMLDivElement>(null);
     const [distance, setDistance] = useState(0);
     const [desktop, setDesktop] = useState(false);
+    const lenis = useLenis();
 
     useLayoutEffect(() => {
         const mq = window.matchMedia("(min-width: 1024px)");
@@ -42,7 +45,14 @@ export default function Projects() {
         if (trackRef.current) ro.observe(trackRef.current);
         mq.addEventListener("change", measure);
         window.addEventListener("resize", measure);
+        // Pinning makes this section taller after the browser already jumped to the URL's #hash, so jump there again.
+        // On reload and "back" too: Chrome returns to the #hash then, not to the reader's scroll position.
+        // Not below lg: nothing is pinned there, and the jump would pull back a reader who scrolled before the scripts loaded.
+        const jump = requestAnimationFrame(() => {
+            if (mq.matches) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+        });
         return () => {
+            cancelAnimationFrame(jump);
             ro.disconnect();
             mq.removeEventListener("change", measure);
             window.removeEventListener("resize", measure);
@@ -59,10 +69,20 @@ export default function Projects() {
 
     const pinned = desktop && distance > 0;
 
+    // Tabbing to a link in a card that is still off to the side: scroll the page to where that card is in view.
+    // On the Tab key, not on focus: returning to the browser tab focuses the link again and would pull the reader back here.
+    const showFocusedCard = (e: React.KeyboardEvent<HTMLElement>) => {
+        const card = (e.target as HTMLElement).closest("article");
+        if (!pinned || !card || e.key !== "Tab" || e.ctrlKey || e.altKey || e.metaKey) return;
+        // Through Lenis, or a smooth scroll still in progress would overwrite it.
+        lenis?.scrollTo(e.currentTarget.offsetTop - NAV_H + Math.min(card.offsetLeft, distance), { immediate: true });
+    };
+
     return (
         <section
             id="projects"
             ref={sectionRef}
+            onKeyUp={showFocusedCard}
             className={`relative ${pinned ? "" : "py-24 sm:py-32"}`}
             // Scroll length = horizontal distance + the pinned block's height, so the pin releases right as the last card lands.
             style={pinned ? { height: `calc(${distance}px + 100svh - ${NAV_H}px)` } : undefined}
@@ -71,7 +91,7 @@ export default function Projects() {
                 <div ref={contentRef}>
                     <SectionHeading
                         title="Projects"
-                        query="SELECT * FROM projects;"
+                        query={queries.projects}
                         rows={projects.length}
                         className="mb-10 lg:mb-8"
                     />
@@ -101,14 +121,16 @@ export default function Projects() {
 
 function ProjectCard({ project }: { project: Project }) {
     const { title, subtitle, period, description, tech, metrics, link } = project;
+    const reduce = useReducedMotion();
 
     return (
         <motion.article
             initial={{ clipPath: "inset(8% 8% 8% 8% round 16px)", opacity: 0 }}
             whileInView={{ clipPath: "inset(0% 0% 0% 0% round 12px)", opacity: 1 }}
             viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 1, ease: EASE_OUT }}
-            className="lg:w-[min(30rem,40vw)]"
+            transition={{ duration: reduce ? 0 : 1, ease: EASE_OUT }}
+            // Wide on purpose: shorter cards let the pinned gallery fit laptop screens (about 730px of page height).
+            className="lg:w-[min(42rem,50vw)]"
         >
             <SpotlightPanel className="flex h-full flex-col p-6 sm:p-8 lg:min-h-[min(56svh,26rem)]">
                 <div className="flex h-full flex-col">

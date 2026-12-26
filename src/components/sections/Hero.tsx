@@ -4,9 +4,10 @@ import { useRef, useState } from "react";
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Download } from "lucide-react";
 import EmbeddingField from "@/components/ui/EmbeddingField";
-import { Caret, PROMPT, TypedText, tokenizeSql, useTypewriter } from "@/components/ui/QueryLine";
+import { Caret, TypedText, useTypewriter } from "@/components/ui/QueryLine";
 import { heroQuery, profile } from "@/data/profile";
 import { EASE_OUT } from "@/lib/motion";
+import { PROMPT, tokenizeSql } from "@/lib/sql";
 
 const NAME_DELAY = 0.15;
 const TYPE_START_MS = 900;

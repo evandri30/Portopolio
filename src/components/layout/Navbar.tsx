@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { Menu, X } from "lucide-react";
@@ -12,6 +12,7 @@ export default function Navbar() {
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [active, setActive] = useState<string | null>(null);
+    const menuButton = useRef<HTMLButtonElement>(null);
     const lenis = useLenis();
 
     const { scrollY, scrollYProgress } = useScroll();
@@ -39,10 +40,19 @@ export default function Navbar() {
         return () => observer.disconnect();
     }, []);
 
-    // Freeze page scroll while the mobile menu covers it.
+    // While the mobile menu covers the page: freeze its scroll, keep focus out of it, and let Escape close the menu.
     useEffect(() => {
         if (open) lenis?.stop();
         else lenis?.start();
+        document.querySelectorAll<HTMLElement>("main, footer").forEach((el) => el.toggleAttribute("inert", open));
+        if (!open) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key !== "Escape") return;
+            setOpen(false);
+            menuButton.current?.focus();
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
     }, [open, lenis]);
 
     // The menu and its button are hidden from md up; close it there so scroll is never left frozen.
@@ -94,6 +104,7 @@ export default function Navbar() {
                     </ul>
 
                     <button
+                        ref={menuButton}
                         type="button"
                         onClick={() => setOpen((o) => !o)}
                         aria-label={open ? "Close menu" : "Open menu"}

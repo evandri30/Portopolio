@@ -1,4 +1,5 @@
 import type { Project } from "@/types";
+import { education } from "./experience.ts";
 
 // In CV order. DeteksiSIBI is also the thesis, so it appears in education[].thesis (src/data/experience.ts) too.
 export const projects: Project[] = [
@@ -9,11 +10,7 @@ export const projects: Project[] = [
         description:
             "Built a full-stack web app that recognizes all 26 SIBI alphabet signs from a webcam in real time at ~60 ms inference per frame (FastAPI, PostgreSQL, React, Docker on a VPS). Trained YOLOv8n on 3,137 annotated and augmented images from a Kaggle dataset, following the CRISP-DM methodology.",
         tech: ["YOLOv8", "FastAPI", "PostgreSQL", "React", "Docker"],
-        metrics: [
-            { label: "Precision", value: 98.34, decimals: 2, suffix: "%" },
-            { label: "Recall", value: 98.62, decimals: 2, suffix: "%" },
-            { label: "mAP50", value: 98.23, decimals: 2, suffix: "%" },
-        ],
+        metrics: education[0].thesis?.metrics,
         link: { label: "Watch demo", href: "https://drive.google.com/drive/folders/1ElPBf8OU0g8QO3lcAHmAa3BbdTbq5UbI" },
     },
     {

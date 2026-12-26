@@ -29,7 +29,7 @@ When unsure about an API of these libraries, look it up via the context7 MCP ins
 ```bash
 npm run dev     # http://localhost:3000
 npm run lint
-npm test        # files linked from src/data (CV, thesis) exist in public/
+npm test        # files linked from src/data (CV, thesis) exist in public/, navbar links match section ids, the first job is current
 npm run build   # must pass before a change is considered done
 node scripts/portfolio-pdf.mjs   # regenerate the portfolio PDF from src/data
 ```
@@ -50,8 +50,8 @@ src/
   data/           ALL content, typed, plain .ts (no JSX)
                   profile.ts (name, tagline, summary, hero query + result, facts, socials, cvs),
                   experience.ts (experience, education, certifications), projects.ts, skills.ts
-                  (skill categories, soft skills, spoken languages), navigation.ts
-  lib/            motion.ts (shared easing EASE_OUT), embeddingScene.ts (three.js hero scene)
+                  (skill categories, spoken languages), navigation.ts
+  lib/            motion.ts (shared easing EASE_OUT), sql.ts (section queries + SQL tokenizer, shared with the PDF script), embeddingScene.ts (three.js hero scene)
   types/index.ts  every content type in one file; import via `@/types`
 public/cv/        the downloadable CV
 scripts/          portfolio-pdf.mjs (prints src/data as the portfolio PDF)
@@ -63,7 +63,7 @@ Section order: Hero → About → Experience → Projects → Skills → Educati
 Rules:
 - **Content lives in `src/data/`, never hardcoded in components.** Components only render data. Data files hold no JSX/className markup — icons are stored as `IconType` references and brand colors as hex strings; the component decides how to render them.
 - New section → `components/sections/X.tsx` + `<section id="x">` + entry in `data/navigation.ts` + add to `page.tsx`.
-- Use `<SectionHeading>` (always pass a `query`; pass `rows` when the section is a list) and `<Reveal>` instead of re-writing heading/motion markup.
+- Use `<SectionHeading>` (always pass a `query` from `lib/sql.ts`, valid Postgres; pass `rows` when the section is a list) and `<Reveal>` instead of re-writing heading/motion markup.
 - `page.tsx`, `layout.tsx` and static sections (`About`, `Skills`, `Credentials`) stay server components. Add `"use client"` only to files that use hooks or `motion.*` directly.
 - `MotionProvider` sets `reducedMotion="user"`; Lenis honors reduced motion itself. Don't add raw CSS keyframe animations. Never branch render output on `useReducedMotion()` (server and client differ → hydration error); act on it inside effects.
 - `html`/`body` use `overflow-x: clip` so the pinned project gallery can bleed past the edges; don't change it to `hidden` (breaks `position: sticky`).

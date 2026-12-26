@@ -2,37 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-
-export const PROMPT = "portfolio=# ";
-
-type Token = {
-    text: string;
-    kind: "keyword" | "string" | "plain";
-    /** Character offset where the token starts in the full query. */
-    start: number;
-};
-
-const KEYWORDS = new Set(["SELECT", "FROM", "WHERE", "ORDER", "GROUP", "BY", "DESC", "ASC"]);
+import { PROMPT, tokenizeSql, type Token } from "@/lib/sql";
 
 const tokenClass: Record<Token["kind"], string> = {
     keyword: "text-amber",
     string: "text-text",
     plain: "text-muted",
 };
-
-/** Splits a query into quoted strings, words and the text between them, so each can be colored. */
-export function tokenizeSql(text: string): Token[] {
-    let start = 0;
-    return (text.match(/'[^']*'|[A-Za-z_]+|[^A-Za-z_']+/g) ?? []).map((part) => {
-        const token: Token = {
-            text: part,
-            kind: part.startsWith("'") ? "string" : KEYWORDS.has(part) ? "keyword" : "plain",
-            start,
-        };
-        start += part.length;
-        return token;
-    });
-}
 
 /**
  * Character count to show, ticking up once `start` is true. Under reduced motion it jumps to `total`.

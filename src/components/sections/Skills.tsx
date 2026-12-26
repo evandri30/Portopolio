@@ -3,6 +3,7 @@ import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import SpotlightPanel from "@/components/ui/SpotlightPanel";
 import { skillCategories, spokenLanguages } from "@/data/skills";
+import { queries } from "@/lib/sql";
 import type { SkillCategory } from "@/types";
 
 const allSkills = skillCategories.flatMap((c) => c.skills);
@@ -10,12 +11,12 @@ const allSkills = skillCategories.flatMap((c) => c.skills);
 export default function Skills() {
     return (
         <section id="skills" className="py-24 sm:py-32">
-            <SectionHeading title="Skills" query="SELECT name FROM skills GROUP BY category;" rows={allSkills.length} />
+            <SectionHeading title="Skills" query={queries.skills} rows={allSkills.length} />
 
             <Marquee speed={36} className="mx-[calc(50%-50vw)] mb-16">
-                {allSkills.map(({ name, icon: Icon, color }) => (
-                    <span key={name} className="flex items-center gap-3 px-6 text-2xl font-semibold tracking-tight text-text/90 sm:text-3xl">
-                        <Icon style={{ color }} className="size-7 shrink-0 sm:size-8" aria-hidden="true" />
+                {/* Names only: the panels below carry the logos, and the marquee would repeat all of them twice in the HTML. */}
+                {allSkills.map(({ name }) => (
+                    <span key={name} className="px-6 text-2xl font-semibold tracking-tight text-text/90 sm:text-3xl">
                         {name}
                     </span>
                 ))}
@@ -48,7 +49,7 @@ function CategoryPanel({ category }: { category: SkillCategory }) {
         <SpotlightPanel className="h-full p-6">
             <div className="flex items-baseline justify-between">
                 <h3 className="font-mono text-sm text-muted">{category.title}</h3>
-                <span className="font-mono text-xs text-muted/70">{category.skills.length}</span>
+                <span className="font-mono text-xs text-muted">{category.skills.length}</span>
             </div>
             <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
                 {category.skills.map(({ name, icon: Icon, color }, i) => (

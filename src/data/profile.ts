@@ -1,13 +1,17 @@
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import type { Profile } from "@/types";
+import { education, experience } from "./experience.ts";
 
 const role = "Software & Data Engineer";
+const location = "Bekasi, West Java";
+/** The latest job, first in the list. */
+const [job] = experience;
 
 export const profile: Profile = {
     name: "Evandri Ridho Hasmono",
     shortName: "Evandri",
     role,
-    location: "Bekasi, West Java",
+    location,
     email: "evandriridhoh@gmail.com",
     tagline:
         "Software and data engineer building AI-powered web applications and the data pipelines and analysis behind them.",
@@ -16,14 +20,14 @@ export const profile: Profile = {
     contactHeadline: "Got something that needs building? Let's talk.",
     queryResult: [
         { column: "role", value: role },
-        { column: "currently", value: "Software Engineer, Mahkamah Konstitusi RI" },
+        { column: "currently", value: `${job.role}, ${job.company.replace(/ \(.*\)$/, "")}` },
         { column: "stack", value: "Python, TypeScript, SQL, PostgreSQL" },
-        { column: "gpa", value: "3.85" },
+        { column: "gpa", value: education[0].gpa.toFixed(2) },
         { column: "certified", value: "Associate Data Engineer (BNSP)" },
     ],
     facts: [
-        { label: "Based in", value: "Bekasi, West Java" },
-        { label: "Currently", value: "Software Engineer at Mahkamah Konstitusi RI (National Internship Program)" },
+        { label: "Based in", value: location },
+        { label: "Currently", value: `${job.role} at ${job.company}` },
         { label: "Certified", value: "Associate Data Engineer (BNSP)" },
         { label: "Speaks", value: "Indonesian (native), English (professional)" },
     ],

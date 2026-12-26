@@ -5,6 +5,7 @@ import { motion, useScroll, useSpring } from "framer-motion";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { experience } from "@/data/experience";
+import { queries } from "@/lib/sql";
 
 export default function Experience() {
     const listRef = useRef<HTMLOListElement>(null);
@@ -13,11 +14,7 @@ export default function Experience() {
 
     return (
         <section id="experience" className="py-24 sm:py-32">
-            <SectionHeading
-                title="Experience"
-                query="SELECT * FROM experience ORDER BY start DESC;"
-                rows={experience.length}
-            />
+            <SectionHeading title="Experience" query={queries.experience} rows={experience.length} />
 
             <ol ref={listRef} className="relative space-y-20 pl-8 sm:pl-12">
                 {/* Rail, and the part of it already "travelled" */}

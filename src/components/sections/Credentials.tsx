@@ -4,11 +4,12 @@ import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import SpotlightPanel from "@/components/ui/SpotlightPanel";
 import { certificatesUrl, certifications, education } from "@/data/experience";
+import { queries } from "@/lib/sql";
 
 export default function Credentials() {
     return (
         <section id="education" className="py-24 sm:py-32">
-            <SectionHeading title="Education & certifications" query="SELECT * FROM education, certifications;" />
+            <SectionHeading title="Education & certifications" query={queries.education} />
 
             <div className="grid gap-16 lg:grid-cols-2 lg:gap-12">
                 {education.map((ed) => (
@@ -46,7 +47,7 @@ export default function Credentials() {
                                     <span>{issuer}</span>
                                     <span className="font-mono text-sm">{date}</span>
                                 </div>
-                                {detail && <p className="mt-2 text-sm leading-relaxed text-muted/80">{detail}</p>}
+                                {detail && <p className="mt-2 text-sm leading-relaxed text-muted">{detail}</p>}
                             </Reveal>
                         ))}
                     </ul>

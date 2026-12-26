@@ -2,11 +2,12 @@ import Reveal from "@/components/ui/Reveal";
 import ScrollText from "@/components/ui/ScrollText";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { profile } from "@/data/profile";
+import { queries } from "@/lib/sql";
 
 export default function About() {
     return (
         <section id="about" className="py-24 sm:py-32">
-            <SectionHeading title="About" query="SELECT summary FROM profile;" />
+            <SectionHeading title="About" query={queries.about} />
             <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-20">
                 <ScrollText
                     text={profile.summary}
